@@ -1,0 +1,11 @@
+{
+  "manifest_version": 3,
+  "name": "Tab URL Copier",
+  "version": "1.0",
+  "description": "開いているタブのURLを一括コピーします。",
+  "permissions": ["tabs", "clipboardWrite"],
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "URLをコピー"
+  }
+}
