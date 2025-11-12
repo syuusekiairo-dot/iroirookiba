@@ -1,0 +1,165 @@
+開いているタブのURLを一括コピーするChrome拡張機能を作ってみよう！
+🧭 はじめに
+
+皆さんは、**Google Chromeの拡張機能（Extension）**を自分で作れることをご存じですか？
+
+実は、Chrome拡張機能は HTML・CSS・JavaScript の基本的な知識があれば、
+誰でも簡単に作ることができます。
+
+拡張機能とは、ブラウザに機能を追加する小さなプログラムのこと。
+例えば次のようなことができます👇
+
+Webページの見た目を変える
+
+開いているタブの情報を取得する
+
+特定のサイトで作業を自動化する
+
+翻訳、スクリーンショット、メモ機能などを追加する
+
+今回はその中でも、**「開いているタブのURLを一括コピーする」**という、
+シンプルで実用的な拡張機能を作ってみましょう。
+
+🧩 Chrome拡張機能の基本構成
+
+Chrome拡張機能は、基本的に以下のようなファイルで構成されます👇
+
+ファイル名	役割
+manifest.json	拡張機能の「設定ファイル」。名前やバージョン、使う権限（API）などを記述します。
+popup.html	拡張機能アイコンをクリックしたときに表示される小さなウィンドウ（UI）です。
+popup.js	実際の動作を制御するJavaScriptコード。ボタンを押したときの処理などを書きます。
+
+つまり、HTMLで見た目を作り、JSで動きを作り、manifestで登録するだけ。
+特別なツールやビルド環境は不要です！
+
+⚙️ 今回作るもの
+
+今回の拡張機能は、今開いているすべてのタブのURLをコピーするものです。
+たとえば、調べ物のメモやチーム共有などに役立ちます。
+
+📁 ファイル構成
+tab-url-copier/
+├── manifest.json
+├── popup.html
+└── popup.js
+
+
+3つのファイルを同じフォルダに置くだけで動作します。
+
+📄 manifest.json（設定ファイル）
+
+拡張機能の基本情報を定義します。
+今回は最新の Manifest V3 形式で書きます。
+
+{
+  "manifest_version": 3,
+  "name": "Tab URL Copier",
+  "version": "1.0",
+  "description": "開いているタブのURLを一括コピーします。",
+  "permissions": ["tabs", "clipboardWrite"],
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "URLをコピー"
+  }
+}
+
+
+ポイント：
+
+"permissions" で、タブ情報とクリップボードへのアクセスを許可。
+
+"default_popup" で、クリック時に表示するHTMLを指定。
+
+🖼️ popup.html（見た目）
+
+アイコンをクリックしたときに出る小さなウィンドウです。
+
+<!DOCTYPE html>
+<html lang="ja">
+  <head>
+    <meta charset="UTF-8" />
+    <style>
+      body {
+        font-family: sans-serif;
+        padding: 10px;
+        width: 200px;
+      }
+      button {
+        width: 100%;
+        padding: 8px;
+        background: #0078d7;
+        color: white;
+        border: none;
+        border-radius: 6px;
+        cursor: pointer;
+      }
+      button:hover {
+        background: #005fa3;
+      }
+    </style>
+  </head>
+  <body>
+    <button id="copy">URLをコピー</button>
+    <p id="msg"></p>
+    <script src="popup.js"></script>
+  </body>
+</html>
+
+
+ボタンをクリックすると、popup.js の処理が呼ばれます。
+
+💻 popup.js（動作のコード）
+document.getElementById("copy").addEventListener("click", async () => {
+  // 現在のウィンドウにあるすべてのタブを取得
+  const tabs = await chrome.tabs.query({ currentWindow: true });
+
+  // URLを改行で連結
+  const urls = tabs.map(t => t.url).join("\n");
+
+  // クリップボードにコピー
+  await navigator.clipboard.writeText(urls);
+
+  // 結果を画面に表示
+  document.getElementById("msg").textContent = "コピーしました！";
+});
+
+🚀 実行手順
+
+Chromeで chrome://extensions/ を開く
+
+右上の「デベロッパーモード」をオンにする
+
+「パッケージ化されていない拡張機能を読み込む」をクリック
+
+このフォルダ（tab-url-copier/）を選択
+
+これで拡張機能がブラウザに追加されます。
+アイコンをクリックして「URLをコピー」を押すと、
+今開いているタブのURLがすべてクリップボードにコピーされます 🎉
+
+💡 応用アイデア
+
+URLと一緒にタブタイトルもコピーする
+
+Markdown形式にしてノートに貼れるようにする
+
+特定のドメインだけ抽出する
+
+少し改造するだけで、仕事効率化ツールに早変わりです！
+
+🧩 まとめ
+
+Chrome拡張機能は、
+「HTML・CSS・JavaScriptが書ければ誰でも作れる」
+という意外と身近な技術です。
+
+今回のポイント👇
+
+manifest.json：設定ファイル
+
+popup.html：UI部分
+
+popup.js：実際の処理
+
+3つのファイルで、実用的な拡張機能を完成させました。
+ぜひ、あなた専用の小さなツールを作ってみてください！ 🔧
